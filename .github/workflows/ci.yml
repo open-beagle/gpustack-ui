@@ -44,11 +44,12 @@ jobs:
           VERSION: '${{ env.BUILD_VERSION }}'
       - name: Setup MinIO Client
         run: |
-          if wget --fail --show-progress -O mc "${MINIO_CLIENT_CACHE_URL}"; then
+          if curl --fail --location --show-error --silent \
+            --output mc "${MINIO_CLIENT_CACHE_URL}"; then
             echo "MINIO_CLIENT_CACHE_HIT=true" >> "${GITHUB_ENV}"
           else
-            wget --fail --show-progress \
-              -O mc \
+            curl --fail --location --show-error --silent \
+              --output mc \
               "https://github.com/minio/mc/releases/download/${MINIO_CLIENT_VERSION}/mc.linux-amd64.${MINIO_CLIENT_VERSION}"
             echo "MINIO_CLIENT_CACHE_HIT=false" >> "${GITHUB_ENV}"
           fi
