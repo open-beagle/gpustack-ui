@@ -61,7 +61,7 @@ import {
   queryModelPreheatS3Profiles,
   queryModelStorageSyncTasks,
   queryWorkersList,
-  retryDownloadModelFile
+  resumeDownloadModelFile
 } from '../apis';
 import {
   ModelfileState,
@@ -601,8 +601,8 @@ const LocalModelFiles = () => {
     try {
       if (val === 'delete') {
         await requestDelete(record);
-      } else if (val === 'retry') {
-        await retryDownloadModelFile(record.id);
+      } else if (val === 'resume') {
+        await resumeDownloadModelFile(record.id);
         showSuccess();
       } else if (val === 'deploy') {
         saveScrollHeight();
@@ -687,7 +687,10 @@ const LocalModelFiles = () => {
       if (record.state === ModelfileStateMap.Ready) {
         return ['deploy', 'delete'].includes(item.key);
       }
-      return ['retry', 'delete'].includes(item.key);
+      if (record.state === ModelfileStateMap.Error) {
+        return ['resume', 'delete'].includes(item.key);
+      }
+      return ['delete'].includes(item.key);
     });
     return actions.map((item) =>
       item.key === 'deploy' && record.worker_available === false

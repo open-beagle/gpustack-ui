@@ -110,7 +110,7 @@ export async function downloadModelFile(data: any) {
   });
 }
 
-export async function retryDownloadModelFile(id: string | number) {
+export async function resumeDownloadModelFile(id: string | number) {
   return request<Global.PageResponse<ModelFile>>(
     `${MODEL_FILES_API}/${id}/reset`,
     {
@@ -118,6 +118,9 @@ export async function retryDownloadModelFile(id: string | number) {
     }
   );
 }
+
+// 保留旧名称，避免其他页面或插件调用时破坏兼容性。
+export const retryDownloadModelFile = resumeDownloadModelFile;
 
 export async function queryModelPreheatS3Profiles(params: Global.SearchParams) {
   return request<Global.PageResponse<ModelPreheatS3Profile>>(

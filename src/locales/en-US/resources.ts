@@ -65,7 +65,8 @@ export default {
   'resources.modelfiles.form.localdir': 'Local Directory',
   'resources.modelfiles.form.localdir.tips':
     'The default storage directory is <span class="desc-block">/var/lib/gpustack/cache</span>, or the directory specified by <span class="desc-block">--cache-dir</span> (preferred) or <span class="desc-block">--data-dir</span>.',
-  'resources.modelfiles.retry.download': 'Retry Download',
+  'resources.modelfiles.resume.download': 'Resume Download',
+  'resources.modelfiles.retry.download': 'Resume Download',
   'resources.modelfiles.storagePath.holder':
     'Waiting for the download to complete...',
   'resources.filter.worker': 'Filter by worker',

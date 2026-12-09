@@ -177,8 +177,8 @@ export const modelFileActions = [
     icon: icons.CloudUploadOutlined
   },
   {
-    label: 'resources.modelfiles.retry.download',
-    key: 'retry',
+    label: 'resources.modelfiles.resume.download',
+    key: 'resume',
     icon: icons.DownloadOutlined
   },
   {
