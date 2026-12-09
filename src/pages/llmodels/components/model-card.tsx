@@ -24,7 +24,8 @@ import styled from 'styled-components';
 import {
   downloadModelFile,
   queryHuggingfaceModelDetail,
-  queryModelScopeModelDetail
+  queryModelScopeModelDetail,
+  queryModelScopeModelFiles
 } from '../apis';
 import { modelSourceMap } from '../config';
 import '../style/model-card.less';
@@ -189,16 +190,36 @@ const ModelCard: React.FC<{
           token: requestToken.current.token
         }
       );
+      let files;
+      try {
+        files = await queryModelScopeModelFiles(
+          {
+            name: props.selectedModel.name,
+            revision: props.selectedModel.revision || 'master'
+          },
+          {
+            signal: axiosTokenRef.current?.signal
+          }
+        );
+      } catch {
+        files = null;
+      }
       setModelData({
         ...data?.Data,
         name: `${data.Data?.Path}/${data.Data?.Name}`
       });
       setReadmeText(data?.Data?.ReadMeContent);
       handleOnCollapse(data?.Data?.ReadMeContent);
-      const isGGUF = some(
+      const hasGGUFTag = some(
         data?.Data?.Tags,
         (tag: string) => tag?.indexOf('gguf') > -1
       );
+      const hasGGUFFile = some(
+        files?.Data?.Files,
+        (file: any) =>
+          file?.Type === 'blob' && /\.gguf$/i.test(file?.Path || '')
+      );
+      const isGGUF = hasGGUFTag || hasGGUFFile;
       setIsGGUF(isGGUF);
       setIsGGUFModel(isGGUF);
     } catch (error) {
