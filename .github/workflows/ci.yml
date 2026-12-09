@@ -7,6 +7,7 @@ on:
 
 env:
   BUILD_VERSION: 'v0.7.11'
+  MINIO_CLIENT_VERSION: 'RELEASE.2025-08-13T08-35-41Z'
 
 jobs:
   build:
@@ -42,7 +43,10 @@ jobs:
           VERSION: '${{ env.BUILD_VERSION }}'
       - name: Setup MinIO Client
         run: |
-          wget https://dl.min.io/client/mc/release/linux-amd64/mc
+          wget --fail --show-progress \
+            -O mc \
+            "https://github.com/minio/mc/releases/download/${MINIO_CLIENT_VERSION}/mc.linux-amd64.${MINIO_CLIENT_VERSION}"
+          test -s mc
           chmod +x mc
           sudo mv mc /usr/local/bin/
       - name: Upload to S3
