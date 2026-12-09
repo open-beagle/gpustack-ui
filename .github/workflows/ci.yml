@@ -8,6 +8,7 @@ on:
 env:
   BUILD_VERSION: 'v0.7.11'
   MINIO_CLIENT_VERSION: 'RELEASE.2025-08-13T08-35-41Z'
+  MINIO_CLIENT_CACHE_URL: 'https://cache.ali.wodcloud.com/vscode/gpustack/minio-client/RELEASE.2025-08-13T08-35-41Z/mc'
 
 jobs:
   build:
@@ -43,15 +44,23 @@ jobs:
           VERSION: '${{ env.BUILD_VERSION }}'
       - name: Setup MinIO Client
         run: |
-          wget --fail --show-progress \
-            -O mc \
-            "https://github.com/minio/mc/releases/download/${MINIO_CLIENT_VERSION}/mc.linux-amd64.${MINIO_CLIENT_VERSION}"
+          if wget --fail --show-progress -O mc "${MINIO_CLIENT_CACHE_URL}"; then
+            echo "MINIO_CLIENT_CACHE_HIT=true" >> "${GITHUB_ENV}"
+          else
+            wget --fail --show-progress \
+              -O mc \
+              "https://github.com/minio/mc/releases/download/${MINIO_CLIENT_VERSION}/mc.linux-amd64.${MINIO_CLIENT_VERSION}"
+            echo "MINIO_CLIENT_CACHE_HIT=false" >> "${GITHUB_ENV}"
+          fi
           test -s mc
           chmod +x mc
           sudo mv mc /usr/local/bin/
       - name: Upload to S3
         run: |
           mc alias set s3 --api=S3v4 https://cache.ali.wodcloud.com ${{ secrets.S3_ACCESS_KEY_ALIYUN }} ${{ secrets.S3_SECRET_KEY_ALIYUN }}
+          if [ "${MINIO_CLIENT_CACHE_HIT}" != "true" ]; then
+            mc cp /usr/local/bin/mc "s3/vscode/gpustack/minio-client/${MINIO_CLIENT_VERSION}/mc"
+          fi
           mc cp dist/${{ env.BUILD_VERSION }}.tar.gz s3/vscode/gpustack/gpustack-ui-${{ env.BUILD_VERSION }}.tar.gz
           mc cp dist/${{ env.BUILD_VERSION }}.tar.gz s3/vscode/gpustack/gpustack-ui-latest.tar.gz
         env:
