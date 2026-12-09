@@ -77,12 +77,16 @@ const StatusTag: React.FC<StatusTagProps> = ({
 
   const renderContent = () => {
     const percent = download?.percent || 0;
+    const displayPercent = Math.min(percent, 100);
 
-    if (download && percent > 0 && percent <= 100) {
+    if (download && percent > 0) {
       return (
         <>
-          <span className="progress">{download?.percent || 0}%</span>
-          <span className="download" style={{ width: `${percent}%` }}></span>
+          <span className="progress">{displayPercent}%</span>
+          <span
+            className="download"
+            style={{ width: `${displayPercent}%` }}
+          ></span>
         </>
       );
     }
