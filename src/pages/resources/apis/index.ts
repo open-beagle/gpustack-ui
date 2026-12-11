@@ -119,6 +119,12 @@ export async function resumeDownloadModelFile(id: string | number) {
   );
 }
 
+export async function pauseDownloadModelFile(id: string | number) {
+  return request<ModelFile>(`${MODEL_FILES_API}/${id}/pause`, {
+    method: 'POST'
+  });
+}
+
 // 保留旧名称，避免其他页面或插件调用时破坏兼容性。
 export const retryDownloadModelFile = resumeDownloadModelFile;
 

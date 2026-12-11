@@ -1,5 +1,6 @@
 import icons from '@/components/icon-font/icons';
 import HotKeys from '@/config/hotkeys';
+import { PauseOutlined } from '@ant-design/icons';
 import _ from 'lodash';
 import React from 'react';
 import { modelCategoriesMap, modelSourceMap } from './index';
@@ -166,6 +167,11 @@ export const setModelActionList = (record: any) => {
 };
 
 export const modelFileActions = [
+  {
+    label: 'resources.modelfiles.pause.download',
+    key: 'pause',
+    icon: React.createElement(PauseOutlined)
+  },
   {
     label: 'common.button.deploy',
     key: 'deploy',

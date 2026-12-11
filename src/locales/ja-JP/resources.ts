@@ -68,6 +68,11 @@ export default {
     'デフォルトのストレージディレクトリは <span class="desc-block">/var/lib/gpustack/cache</span> または <span class="desc-block">--cache-dir</span>（優先）または <span class="desc-block">--data-dir</span> で指定されたディレクトリです。',
   'resources.modelfiles.resume.download': 'ダウンロードを続行',
   'resources.modelfiles.retry.download': 'ダウンロードを続行',
+  'resources.modelfiles.pause.download': 'ダウンロードを一時停止',
+  'resources.modelfiles.state.ready': '完了',
+  'resources.modelfiles.state.downloading': 'ダウンロード中',
+  'resources.modelfiles.state.paused': '一時停止',
+  'resources.modelfiles.state.error': '失敗',
   'resources.modelfiles.storagePath.holder':
     'ダウンロード完了を待っています...',
   'resources.filter.worker': 'ワーカーでフィルタ',

@@ -67,6 +67,11 @@ export default {
     'Каталог хранения по умолчанию — <span class="desc-block">/var/lib/gpustack/cache</span>, или каталог, указанный с помощью <span class="desc-block">--cache-dir</span> (предпочтительно) или <span class="desc-block">--data-dir</span>.', // Translated
   'resources.modelfiles.resume.download': 'Продолжить загрузку',
   'resources.modelfiles.retry.download': 'Продолжить загрузку',
+  'resources.modelfiles.pause.download': 'Приостановить загрузку',
+  'resources.modelfiles.state.ready': 'Готово',
+  'resources.modelfiles.state.downloading': 'Загрузка',
+  'resources.modelfiles.state.paused': 'Приостановлено',
+  'resources.modelfiles.state.error': 'Ошибка',
   'resources.modelfiles.storagePath.holder': 'Ожидание завершения загрузки...',
   'resources.filter.worker': 'Фильтровать по узлу',
   'resources.filter.source': 'Фильтровать по источнику',

@@ -226,17 +226,20 @@ export const containerInstallOptions = [
 export const ModelfileStateMap = {
   Error: 'error',
   Downloading: 'downloading',
+  Paused: 'paused',
   Ready: 'ready'
 };
 
 export const ModelfileStateMapValue = {
   [ModelfileStateMap.Error]: 'Error',
   [ModelfileStateMap.Downloading]: 'Downloading',
+  [ModelfileStateMap.Paused]: 'Paused',
   [ModelfileStateMap.Ready]: 'Ready'
 };
 
 export const ModelfileState: any = {
   [ModelfileStateMap.Ready]: StatusMaps.success,
   [ModelfileStateMap.Error]: StatusMaps.error,
+  [ModelfileStateMap.Paused]: StatusMaps.warning,
   [ModelfileStateMap.Downloading]: StatusMaps.transitioning
 };

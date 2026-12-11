@@ -1,7 +1,6 @@
 import { modelsExpandKeysAtom } from '@/atoms/models';
 import AutoTooltip from '@/components/auto-tooltip';
 import DeleteModal from '@/components/delete-modal';
-import DropdownButtons from '@/components/drop-down-buttons';
 import { TooltipOverlayScroller } from '@/components/overlay-scroller';
 import { FilterBar } from '@/components/page-tools';
 import StatusTag from '@/components/status-tag';
@@ -15,7 +14,6 @@ import { backendOptionsMap, modelSourceMap } from '@/pages/llmodels/config';
 import { identifyModelTask } from '@/pages/llmodels/config/audio-catalog';
 import {
   modalConfig,
-  modelFileActions,
   onLineSourceOptions
 } from '@/pages/llmodels/config/button-actions';
 import { SourceType } from '@/pages/llmodels/config/types';
@@ -60,15 +58,9 @@ import {
   queryModelFilesList,
   queryModelPreheatS3Profiles,
   queryModelStorageSyncTasks,
-  queryWorkersList,
-  resumeDownloadModelFile
+  queryWorkersList
 } from '../apis';
-import {
-  ModelfileState,
-  ModelfileStateMap,
-  ModelfileStateMapValue,
-  WorkerStatusMap
-} from '../config';
+import { ModelfileState, ModelfileStateMap, WorkerStatusMap } from '../config';
 import { modelManagementSearchForTab } from '../config/model-policy';
 import {
   MAX_SELECTED_MODEL_FILES,
@@ -86,6 +78,7 @@ import {
   ModelPreheatS3Profile,
   ListItem as WorkerListItem
 } from '../config/types';
+import ModelFileActions from './model-file-actions';
 import ModelStorage from './model-storage';
 import ModelStorageSyncBatchModal from './model-storage-sync-batch-modal';
 import ModelStorageSyncModal from './model-storage-sync-modal';
@@ -260,6 +253,7 @@ const getResolvedPath = (pathList: string[]) => {
 
 const InstanceStatusTag = (props: { data: ListItem }) => {
   const { data } = props;
+  const intl = useIntl();
   if (!data.state) {
     return null;
   }
@@ -276,7 +270,9 @@ const InstanceStatusTag = (props: { data: ListItem }) => {
           data.download_progress === 100
             ? ModelfileState[ModelfileStateMap.Ready]
             : ModelfileState[data.state],
-        text: ModelfileStateMapValue[data.state],
+        text: intl.formatMessage({
+          id: `resources.modelfiles.state.${data.state}`
+        }),
         message:
           data.state === ModelfileStateMap.Downloading &&
           data.download_progress === 100
@@ -601,9 +597,6 @@ const LocalModelFiles = () => {
     try {
       if (val === 'delete') {
         await requestDelete(record);
-      } else if (val === 'resume') {
-        await resumeDownloadModelFile(record.id);
-        showSuccess();
       } else if (val === 'deploy') {
         saveScrollHeight();
         const [modelFileList, gpuList] = await Promise.all([
@@ -680,23 +673,6 @@ const LocalModelFiles = () => {
     } catch (error) {
       // console.log('error', error);
     }
-  };
-
-  const setActionList = (record: ListItem) => {
-    const actions = _.filter(modelFileActions, (item: { key: string }) => {
-      if (record.state === ModelfileStateMap.Ready) {
-        return ['deploy', 'delete'].includes(item.key);
-      }
-      if (record.state === ModelfileStateMap.Error) {
-        return ['resume', 'delete'].includes(item.key);
-      }
-      return ['delete'].includes(item.key);
-    });
-    return actions.map((item) =>
-      item.key === 'deploy' && record.worker_available === false
-        ? { ...item, disabled: true }
-        : item
-    );
   };
 
   const handleDeployModalCancel = () => {
@@ -973,10 +949,19 @@ const LocalModelFiles = () => {
                 />
               </Tooltip>
             )}
-            <DropdownButtons
-              items={setActionList(record)}
+            <ModelFileActions
+              record={record}
               onSelect={(val) => handleSelect(val, record)}
-            ></DropdownButtons>
+              onSuccess={async () => {
+                showSuccess();
+                await fetchData();
+              }}
+              onError={() =>
+                setDeletePreflightError(
+                  intl.formatMessage({ id: 'resources.storage.state.error' })
+                )
+              }
+            />
           </div>
         );
       }
@@ -1038,11 +1023,14 @@ const LocalModelFiles = () => {
               onChange={(value) =>
                 handleQueryChange({ page: 1, state: value || undefined })
               }
-              options={[
-                { value: 'ready', label: 'Ready' },
-                { value: 'downloading', label: 'Downloading' },
-                { value: 'error', label: 'Error' }
-              ]}
+              options={['ready', 'downloading', 'paused', 'error'].map(
+                (state) => ({
+                  value: state,
+                  label: intl.formatMessage({
+                    id: `resources.modelfiles.state.${state}`
+                  })
+                })
+              )}
             />
             <Typography.Text>
               {intl.formatMessage(

@@ -62,7 +62,7 @@ export interface ListItem {
   hostname: string;
   address: string;
   labels: Record<string, string>;
-  state: string;
+  state: 'ready' | 'downloading' | 'paused' | 'error' | string;
   ip: string;
   state_message: string;
   status: {
