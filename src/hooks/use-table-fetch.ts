@@ -220,7 +220,7 @@ export default function useTableFetch<ListItem>(
       name: row.name,
       ...options,
       async onOk() {
-        if (options.beforeDelete && !(await options.beforeDelete())) return false;
+        if (options?.beforeDelete && !(await options.beforeDelete())) return false;
         await deleteAPI?.(row.id, {
           ...modalRef.current?.configuration
         });
